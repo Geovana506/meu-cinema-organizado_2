@@ -155,7 +155,11 @@ class _FilmesScreenState extends State<FilmesScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final filtro in ['Todos', 'Assistidos', 'Não assistidos'])
+                    for (final filtro in [
+                      'Todos',
+                      'Assistidos',
+                      'Não assistidos'
+                    ])
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
@@ -171,8 +175,9 @@ class _FilmesScreenState extends State<FilmesScreen> {
               if (lista.isEmpty)
                 _EstadoCatalogo(
                   icone: Icons.movie_filter_outlined,
-                  titulo: 'Nenhum filme por aqui ainda',
-                  descricao: 'Comece adicionando o primeiro filme ao seu catálogo.',
+                  titulo: 'Nenhum filme ainda.',
+                  descricao:
+                      'Comece adicionando o primeiro filme ao seu catálogo.',
                   acao: FilledButton.icon(
                     onPressed: novoFilme,
                     icon: const Icon(Icons.add),
@@ -197,7 +202,8 @@ class _FilmesScreenState extends State<FilmesScreen> {
                   children: [
                     Text('Filmes', style: tema.textTheme.titleMedium),
                     const Spacer(),
-                    Text('${resultado.length} ${resultado.length == 1 ? 'filme' : 'filmes'}',
+                    Text(
+                        '${resultado.length} ${resultado.length == 1 ? 'filme' : 'filmes'}',
                         style: tema.textTheme.labelMedium?.copyWith(
                           color: tema.colorScheme.onSurfaceVariant,
                         )),
@@ -219,10 +225,12 @@ class _FilmesScreenState extends State<FilmesScreen> {
                           child: const Icon(Icons.movie_outlined),
                         ),
                         title: Text(filme.titulo,
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 5),
-                          child: Text('${filme.genero} · ${filme.ano}\n${filme.diretor}',
+                          child: Text(
+                              '${filme.genero} · ${filme.ano}\n${filme.diretor}',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis),
                         ),
@@ -277,8 +285,8 @@ class _EstadoCatalogo extends StatelessWidget {
             child: Icon(icone, size: 32),
           ),
           const SizedBox(height: 18),
-          Text(titulo, style: tema.textTheme.titleLarge,
-              textAlign: TextAlign.center),
+          Text(titulo,
+              style: tema.textTheme.titleLarge, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(descricao,
               style: tema.textTheme.bodyMedium?.copyWith(

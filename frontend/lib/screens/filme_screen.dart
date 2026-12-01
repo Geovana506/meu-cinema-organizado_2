@@ -63,6 +63,7 @@ class _FilmeScreenState extends State<FilmeScreen> {
     );
 
     if (certeza != true || !mounted) return;
+
     try {
       await context.read<FilmeService>().excluir(item.id);
     } on ErroDeFilmes catch (e) {
@@ -70,6 +71,7 @@ class _FilmeScreenState extends State<FilmeScreen> {
       setState(() => erro = e.mensagem);
       return;
     }
+
     if (!mounted) return;
     Navigator.pop(context, true);
   }
@@ -77,6 +79,7 @@ class _FilmeScreenState extends State<FilmeScreen> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Detalhes do filme')),
       drawer: const AppDrawer(),
@@ -86,6 +89,7 @@ class _FilmeScreenState extends State<FilmeScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
+
           if (snapshot.hasError) {
             return Center(
               child: Padding(
@@ -97,9 +101,11 @@ class _FilmeScreenState extends State<FilmeScreen> {
                     const SizedBox(height: 16),
                     const Text('Não consegui carregar o filme'),
                     const SizedBox(height: 8),
-                    Text('${snapshot.error}',
-                        textAlign: TextAlign.center,
-                        style: tema.textTheme.bodySmall),
+                    Text(
+                      '${snapshot.error}',
+                      textAlign: TextAlign.center,
+                      style: tema.textTheme.bodySmall,
+                    ),
                     const SizedBox(height: 16),
                     FilledButton.tonal(
                       onPressed: tentarDeNovo,
@@ -112,6 +118,7 @@ class _FilmeScreenState extends State<FilmeScreen> {
           }
 
           final item = snapshot.data!;
+
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
@@ -126,21 +133,29 @@ class _FilmeScreenState extends State<FilmeScreen> {
                   children: [
                     CircleAvatar(
                       radius: 25,
-                      backgroundColor: tema.colorScheme.surface.withValues(alpha: 0.7),
+                      backgroundColor:
+                          tema.colorScheme.surface.withValues(alpha: 0.7),
                       foregroundColor: tema.colorScheme.onPrimaryContainer,
-                      child: const Icon(Icons.movie_creation_outlined, size: 28),
+                      child: const Icon(
+                        Icons.movie_creation_outlined,
+                        size: 28,
+                      ),
                     ),
                     const SizedBox(height: 18),
-                    Text(item.titulo,
-                        style: tema.textTheme.headlineSmall?.copyWith(
-                          color: tema.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w600,
-                        )),
+                    Text(
+                      item.titulo,
+                      style: tema.textTheme.headlineSmall?.copyWith(
+                        color: tema.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 6),
-                    Text('${item.genero} · ${item.ano}',
-                        style: tema.textTheme.bodyMedium?.copyWith(
-                          color: tema.colorScheme.onPrimaryContainer,
-                        )),
+                    Text(
+                      '${item.genero} · ${item.ano}',
+                      style: tema.textTheme.bodyMedium?.copyWith(
+                        color: tema.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -148,22 +163,38 @@ class _FilmeScreenState extends State<FilmeScreen> {
               Card(
                 child: Column(
                   children: [
-                    _LinhaDetalhe(icone: Icons.movie_filter_outlined,
-                        rotulo: 'Gênero', valor: item.genero),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    _LinhaDetalhe(icone: Icons.calendar_today_outlined,
-                        rotulo: 'Ano', valor: '${item.ano}'),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    _LinhaDetalhe(icone: Icons.person_outline,
-                        rotulo: 'Diretor', valor: item.diretor),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    _LinhaDetalhe(icone: Icons.schedule_outlined,
-                        rotulo: 'Duração', valor: '${item.duracaoMinutos} minutos'),
+                    _LinhaDetalhe(
+                      icone: Icons.movie_filter_outlined,
+                      rotulo: 'Gênero',
+                      valor: item.genero,
+                    ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     _LinhaDetalhe(
-                      icone: item.assistido ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                      icone: Icons.calendar_today_outlined,
+                      rotulo: 'Ano',
+                      valor: '${item.ano}',
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    _LinhaDetalhe(
+                      icone: Icons.person_outline,
+                      rotulo: 'Diretor',
+                      valor: item.diretor,
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    _LinhaDetalhe(
+                      icone: Icons.schedule_outlined,
+                      rotulo: 'Duração',
+                      valor: '${item.duracaoMinutos} minutos',
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    _LinhaDetalhe(
+                      icone: item.assistido
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
                       rotulo: 'Assistido',
-                      valor: item.assistido ? 'Sim' : 'Não',
+                      valor: item.assistido
+                          ? 'Assistido'
+                          : 'Não assistido',
                     ),
                   ],
                 ),
@@ -188,7 +219,10 @@ class _FilmeScreenState extends State<FilmeScreen> {
               ),
               if (erro != null) ...[
                 const SizedBox(height: 16),
-                Text(erro!, style: TextStyle(color: tema.colorScheme.error)),
+                Text(
+                  erro!,
+                  style: TextStyle(color: tema.colorScheme.error),
+                ),
               ],
             ],
           );
@@ -212,6 +246,7 @@ class _LinhaDetalhe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       child: Row(
@@ -219,18 +254,22 @@ class _LinhaDetalhe extends StatelessWidget {
           Icon(icone, color: tema.colorScheme.onSurfaceVariant),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(rotulo,
-                style: tema.textTheme.bodyMedium?.copyWith(
-                  color: tema.colorScheme.onSurfaceVariant,
-                )),
+            child: Text(
+              rotulo,
+              style: tema.textTheme.bodyMedium?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Flexible(
-            child: Text(valor,
-                textAlign: TextAlign.end,
-                style: tema.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                )),
+            child: Text(
+              valor,
+              textAlign: TextAlign.end,
+              style: tema.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
