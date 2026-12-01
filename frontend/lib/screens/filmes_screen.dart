@@ -18,10 +18,16 @@ class _FilmesScreenState extends State<FilmesScreen> {
   final busca = TextEditingController();
   String situacao = 'Todos';
 
+  bool? get filtroAssistido {
+    if (situacao == 'Assistidos') return true;
+    if (situacao == 'Não assistidos') return false;
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
-    filmes = context.read<FilmeService>().listar();
+    filmes = carregarFilmes();
     busca.addListener(() => setState(() {}));
   }
 
@@ -31,9 +37,37 @@ class _FilmesScreenState extends State<FilmesScreen> {
     super.dispose();
   }
 
+  Future<List<Filme>> carregarFilmes() {
+    return context.read<FilmeService>().listar(
+          titulo: busca.text.trim(),
+          assistido: filtroAssistido,
+        );
+  }
+
+  void pesquisar() {
+    setState(() {
+      filmes = carregarFilmes();
+    });
+  }
+
+  void selecionarSituacao(String filtro) {
+    setState(() {
+      situacao = filtro;
+      filmes = carregarFilmes();
+    });
+  }
+
+  void limparFiltros() {
+    busca.clear();
+    setState(() {
+      situacao = 'Todos';
+      filmes = carregarFilmes();
+    });
+  }
+
   void tentarDeNovo() {
     setState(() {
-      filmes = context.read<FilmeService>().listar();
+      filmes = carregarFilmes();
     });
   }
 
@@ -58,6 +92,8 @@ class _FilmesScreenState extends State<FilmesScreen> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final possuiFiltros = busca.text.trim().isNotEmpty || situacao != 'Todos';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Meus filmes'),
@@ -82,6 +118,7 @@ class _FilmesScreenState extends State<FilmesScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
+
           if (snapshot.hasError) {
             return Center(
               child: Padding(
@@ -91,12 +128,16 @@ class _FilmesScreenState extends State<FilmesScreen> {
                   children: [
                     const Icon(Icons.cloud_off_outlined, size: 56),
                     const SizedBox(height: 16),
-                    Text('Não consegui carregar os filmes',
-                        style: tema.textTheme.titleMedium),
+                    Text(
+                      'Não consegui carregar os filmes',
+                      style: tema.textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 8),
-                    Text('${snapshot.error}',
-                        textAlign: TextAlign.center,
-                        style: tema.textTheme.bodySmall),
+                    Text(
+                      '${snapshot.error}',
+                      textAlign: TextAlign.center,
+                      style: tema.textTheme.bodySmall,
+                    ),
                     const SizedBox(height: 16),
                     FilledButton.tonal(
                       onPressed: tentarDeNovo,
@@ -109,35 +150,34 @@ class _FilmesScreenState extends State<FilmesScreen> {
           }
 
           final lista = [...(snapshot.data ?? <Filme>[])];
-          lista.sort((a, b) => a.titulo.toLowerCase().compareTo(
-                b.titulo.toLowerCase(),
-              ));
-          final termo = busca.text.trim().toLowerCase();
-          final resultado = lista.where((filme) {
-            final correspondeBusca = termo.isEmpty ||
-                filme.titulo.toLowerCase().contains(termo) ||
-                filme.diretor.toLowerCase().contains(termo);
-            final correspondeSituacao = situacao == 'Todos' ||
-                (situacao == 'Assistidos' && filme.assistido) ||
-                (situacao == 'Não assistidos' && !filme.assistido);
-            return correspondeBusca && correspondeSituacao;
-          }).toList();
+
+          lista.sort(
+            (a, b) => a.titulo.toLowerCase().compareTo(
+                  b.titulo.toLowerCase(),
+                ),
+          );
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
             children: [
-              Text('Seu catálogo pessoal',
-                  style: tema.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  )),
+              Text(
+                'Seu catálogo pessoal',
+                style: tema.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text('Encontre e organize os filmes da sua coleção.',
-                  style: tema.textTheme.bodyMedium?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
-                  )),
+              Text(
+                'Encontre e organize os filmes da sua coleção.',
+                style: tema.textTheme.bodyMedium?.copyWith(
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 20),
               TextField(
                 controller: busca,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => pesquisar(),
                 decoration: InputDecoration(
                   hintText: 'Buscar por título ou diretor',
                   prefixIcon: const Icon(Icons.search),
@@ -145,7 +185,10 @@ class _FilmesScreenState extends State<FilmesScreen> {
                       ? null
                       : IconButton(
                           tooltip: 'Limpar busca',
-                          onPressed: () => busca.clear(),
+                          onPressed: () {
+                            busca.clear();
+                            pesquisar();
+                          },
                           icon: const Icon(Icons.close),
                         ),
                 ),
@@ -158,21 +201,21 @@ class _FilmesScreenState extends State<FilmesScreen> {
                     for (final filtro in [
                       'Todos',
                       'Assistidos',
-                      'Não assistidos'
+                      'Não assistidos',
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
                           label: Text(filtro),
                           selected: situacao == filtro,
-                          onSelected: (_) => setState(() => situacao = filtro),
+                          onSelected: (_) => selecionarSituacao(filtro),
                         ),
                       ),
                   ],
                 ),
               ),
               const SizedBox(height: 18),
-              if (lista.isEmpty)
+              if (lista.isEmpty && !possuiFiltros)
                 _EstadoCatalogo(
                   icone: Icons.movie_filter_outlined,
                   titulo: 'Nenhum filme ainda.',
@@ -184,16 +227,13 @@ class _FilmesScreenState extends State<FilmesScreen> {
                     label: const Text('Adicionar primeiro filme'),
                   ),
                 )
-              else if (resultado.isEmpty)
+              else if (lista.isEmpty)
                 _EstadoCatalogo(
                   icone: Icons.search_off,
                   titulo: 'Nenhum resultado',
                   descricao: 'Não encontramos filmes com essa busca ou filtro.',
                   acao: OutlinedButton(
-                    onPressed: () => setState(() {
-                      busca.clear();
-                      situacao = 'Todos';
-                    }),
+                    onPressed: limparFiltros,
                     child: const Text('Limpar filtros'),
                   ),
                 )
@@ -203,14 +243,15 @@ class _FilmesScreenState extends State<FilmesScreen> {
                     Text('Filmes', style: tema.textTheme.titleMedium),
                     const Spacer(),
                     Text(
-                        '${resultado.length} ${resultado.length == 1 ? 'filme' : 'filmes'}',
-                        style: tema.textTheme.labelMedium?.copyWith(
-                          color: tema.colorScheme.onSurfaceVariant,
-                        )),
+                      '${lista.length} ${lista.length == 1 ? 'filme' : 'filmes'}',
+                      style: tema.textTheme.labelMedium?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                for (final filme in resultado)
+                for (final filme in lista)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Card(
@@ -224,15 +265,19 @@ class _FilmesScreenState extends State<FilmesScreen> {
                           foregroundColor: tema.colorScheme.onPrimaryContainer,
                           child: const Icon(Icons.movie_outlined),
                         ),
-                        title: Text(filme.titulo,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
+                        title: Text(
+                          filme.titulo,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 5),
                           child: Text(
-                              '${filme.genero} · ${filme.ano}\n${filme.diretor}',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis),
+                            '${filme.genero} · ${filme.ano}\n${filme.diretor}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         isThreeLine: true,
                         trailing: Icon(
@@ -274,6 +319,7 @@ class _EstadoCatalogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 20),
       child: Column(
@@ -285,14 +331,19 @@ class _EstadoCatalogo extends StatelessWidget {
             child: Icon(icone, size: 32),
           ),
           const SizedBox(height: 18),
-          Text(titulo,
-              style: tema.textTheme.titleLarge, textAlign: TextAlign.center),
+          Text(
+            titulo,
+            style: tema.textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 8),
-          Text(descricao,
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center),
+          Text(
+            descricao,
+            style: tema.textTheme.bodyMedium?.copyWith(
+              color: tema.colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
           if (acao != null) ...[
             const SizedBox(height: 20),
             acao!,

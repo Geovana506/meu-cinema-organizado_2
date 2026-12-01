@@ -6,8 +6,15 @@ class FilmeService:
     def __init__(self, repository: FilmeRepository):
         self.repository = repository
 
-    def listar(self):
-        return self.repository.listar()
+    def listar(
+        self,
+        titulo: str | None = None,
+        assistido: bool | None = None,
+    ):
+        return self.repository.listar(
+            titulo=titulo,
+            assistido=assistido,
+        )
 
     def buscar(self, filme_id: int):
         filme = self.repository.buscar_por_id(filme_id)

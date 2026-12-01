@@ -8,7 +8,8 @@ from app.filmes.schemas import FilmeAtualizacao, FilmeCriacao, FilmeResposta
 from app.filmes.service import FilmeService
 from app.seguranca import get_current_user
 
-router = APIRouter(prefix="/filmes", tags=["Filmes"], dependencies=[Depends(get_current_user)])
+router = APIRouter(
+    prefix="/filmes", tags=["Filmes"], dependencies=[Depends(get_current_user)])
 
 
 def obter_service(db: Session = Depends(get_db)):
@@ -16,8 +17,12 @@ def obter_service(db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=list[FilmeResposta])
-def listar_filmes(service: FilmeService = Depends(obter_service)):
-    return service.listar()
+def listar_filmes(
+    titulo: str | None = None,
+    assistido: bool | None = None,
+    service: FilmeService = Depends(obter_service),
+):
+    return service.listar(titulo=titulo, assistido=assistido)
 
 
 @router.get("/{filme_id}", response_model=FilmeResposta)

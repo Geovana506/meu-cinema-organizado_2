@@ -26,9 +26,16 @@ class FilmeService {
     return token;
   }
 
-  Future<List<Filme>> listar() async {
+  Future<List<Filme>> listar({
+    String? titulo,
+    bool? assistido,
+  }) async {
     try {
-      return await repositorio.listar(_token);
+      return await repositorio.listar(
+        _token,
+        titulo: titulo,
+        assistido: assistido,
+      );
     } on RecusaDaApi catch (e) {
       throw ErroDeFilmes(e.mensagem);
     } catch (e) {

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/filme.dart';
 import '../services/filme_service.dart';
+import '../widgets/aviso.dart';
 import 'filmes_screen.dart';
 
 class FormularioScreen extends StatefulWidget {
@@ -92,15 +93,19 @@ class _FormularioScreenState extends State<FormularioScreen> {
         'duracaoMinutos': int.parse(duracao.text.trim()),
         'assistido': assistido,
       };
+
       final service = context.read<FilmeService>();
+
       if (editando) {
-        await service.atualizar(widget.filme!.id,
-            titulo: dados['titulo'] as String,
-            diretor: dados['diretor'] as String,
-            ano: dados['ano'] as int,
-            genero: dados['genero'] as String,
-            duracaoMinutos: dados['duracaoMinutos'] as int,
-            assistido: dados['assistido'] as bool);
+        await service.atualizar(
+          widget.filme!.id,
+          titulo: dados['titulo'] as String,
+          diretor: dados['diretor'] as String,
+          ano: dados['ano'] as int,
+          genero: dados['genero'] as String,
+          duracaoMinutos: dados['duracaoMinutos'] as int,
+          assistido: dados['assistido'] as bool,
+        );
       } else {
         await service.criar(
           titulo: dados['titulo'] as String,
@@ -111,14 +116,31 @@ class _FormularioScreenState extends State<FormularioScreen> {
           assistido: dados['assistido'] as bool,
         );
       }
+
       if (!mounted) return;
+
+      avisar(
+        context,
+        editando
+            ? 'Filme atualizado com sucesso!'
+            : 'Filme cadastrado com sucesso!',
+        sucesso: true,
+      );
+
       Navigator.pop(context, true);
     } on ErroDeFilmes catch (e) {
       if (!mounted) return;
+
       setState(() {
         erro = e.mensagem;
         salvando = false;
       });
+
+      avisar(
+        context,
+        'Não foi possível salvar o filme.',
+        sucesso: false,
+      );
     }
   }
 

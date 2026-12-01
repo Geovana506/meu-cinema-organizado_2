@@ -5,6 +5,7 @@ import '../models/filme.dart';
 import '../routes.dart';
 import '../services/filme_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/aviso.dart';
 
 class FilmeScreen extends StatefulWidget {
   const FilmeScreen({super.key, required this.filmeId});
@@ -68,11 +69,25 @@ class _FilmeScreenState extends State<FilmeScreen> {
       await context.read<FilmeService>().excluir(item.id);
     } on ErroDeFilmes catch (e) {
       if (!mounted) return;
+
       setState(() => erro = e.mensagem);
+
+      avisar(
+        context,
+        'Não foi possível excluir o filme.',
+        sucesso: false,
+      );
       return;
     }
 
     if (!mounted) return;
+
+    avisar(
+      context,
+      'Filme excluído com sucesso!',
+      sucesso: true,
+    );
+
     Navigator.pop(context, true);
   }
 
@@ -192,9 +207,7 @@ class _FilmeScreenState extends State<FilmeScreen> {
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                       rotulo: 'Assistido',
-                      valor: item.assistido
-                          ? 'Assistido'
-                          : 'Não assistido',
+                      valor: item.assistido ? 'Assistido' : 'Não assistido',
                     ),
                   ],
                 ),

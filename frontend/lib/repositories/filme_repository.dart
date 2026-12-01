@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -11,16 +12,40 @@ class FilmeRepository {
 
   final http.Client _cliente;
 
-  Future<List<Filme>> listar(String token) async {
+  Future<List<Filme>> listar(
+    String token, {
+    String? titulo,
+    bool? assistido,
+  }) async {
+    final parametros = <String, String>{};
+
+    if (titulo != null && titulo.trim().isNotEmpty) {
+      parametros['titulo'] = titulo.trim();
+    }
+
+    if (assistido != null) {
+      parametros['assistido'] = assistido.toString();
+    }
+
+    final uri = Uri.parse('$enderecoDaApi/filmes/').replace(
+      queryParameters:
+          parametros.isEmpty ? null : parametros,
+    );
+
     final resposta = await _cliente.get(
-      Uri.parse('$enderecoDaApi/filmes/'),
+      uri,
       headers: {'Authorization': 'Bearer $token'},
     );
+
     if (resposta.statusCode != 200) {
-      throw RecusaDaApi(resposta.statusCode, _frase(resposta.body));
+      throw RecusaDaApi(
+        resposta.statusCode,
+        _frase(resposta.body),
+      );
     }
 
     final dados = jsonDecode(resposta.body) as List<dynamic>;
+
     return dados
         .map((item) => Filme.fromJson(item as Map<String, dynamic>))
         .toList();
@@ -31,11 +56,14 @@ class FilmeRepository {
       Uri.parse('$enderecoDaApi/filmes/$id'),
       headers: {'Authorization': 'Bearer $token'},
     );
+
     if (resposta.statusCode != 200) {
       throw RecusaDaApi(resposta.statusCode, _frase(resposta.body));
     }
 
-    return Filme.fromJson(jsonDecode(resposta.body) as Map<String, dynamic>);
+    return Filme.fromJson(
+      jsonDecode(resposta.body) as Map<String, dynamic>,
+    );
   }
 
   Future<Filme> criar(
@@ -62,11 +90,14 @@ class FilmeRepository {
         'assistido': assistido,
       }),
     );
+
     if (resposta.statusCode != 201) {
       throw RecusaDaApi(resposta.statusCode, _frase(resposta.body));
     }
 
-    return Filme.fromJson(jsonDecode(resposta.body) as Map<String, dynamic>);
+    return Filme.fromJson(
+      jsonDecode(resposta.body) as Map<String, dynamic>,
+    );
   }
 
   Future<Filme> atualizar(
@@ -94,11 +125,14 @@ class FilmeRepository {
         'assistido': assistido,
       }),
     );
+
     if (resposta.statusCode != 200) {
       throw RecusaDaApi(resposta.statusCode, _frase(resposta.body));
     }
 
-    return Filme.fromJson(jsonDecode(resposta.body) as Map<String, dynamic>);
+    return Filme.fromJson(
+      jsonDecode(resposta.body) as Map<String, dynamic>,
+    );
   }
 
   Future<void> excluir(String token, int id) async {
@@ -106,6 +140,7 @@ class FilmeRepository {
       Uri.parse('$enderecoDaApi/filmes/$id'),
       headers: {'Authorization': 'Bearer $token'},
     );
+
     if (resposta.statusCode != 204) {
       throw RecusaDaApi(resposta.statusCode, _frase(resposta.body));
     }
@@ -113,17 +148,25 @@ class FilmeRepository {
 
   String _frase(String corpo) {
     try {
-      final detalhe = (jsonDecode(corpo) as Map<String, dynamic>)['detail'];
+      final detalhe =
+          (jsonDecode(corpo) as Map<String, dynamic>)['detail'];
+
       if (detalhe is String) return detalhe;
+
       if (detalhe is List && detalhe.isNotEmpty) {
         final primeiro = detalhe.first as Map<String, dynamic>;
         final local = primeiro['loc'];
-        final campo = local is List && local.isNotEmpty ? local.last : 'campo';
-        final mensagem = (primeiro['msg'] ?? 'valor inválido').toString()
+        final campo =
+            local is List && local.isNotEmpty ? local.last : 'campo';
+
+        final mensagem = (primeiro['msg'] ?? 'valor inválido')
+            .toString()
             .replaceFirst('Value error, ', '');
+
         return '$campo: $mensagem';
       }
     } catch (_) {}
+
     return 'A API recusou a solicitação.';
   }
 }

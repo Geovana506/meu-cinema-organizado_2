@@ -27,8 +27,13 @@ O **Lovable** é preservado como protótipo de referência. O **Flutter** contin
 - Autenticação JWT e recuperação de sessão persistente.
 - Perfil e navegação protegida.
 - Listagem de filmes com estados de carregamento, erro e lista vazia.
+- Busca de filmes por título ou diretor.
+- Filtros por filmes assistidos e não assistidos.
+- Combinação da busca com os filtros de visualização.
+- Limpeza do campo de pesquisa.
 - Detalhamento de filme.
 - Cadastro, edição e exclusão com confirmação.
+- Avisos visuais de sucesso e erro com SnackBar.
 - Testes automatizados de telas, serviços, repositórios, sessão e CRUD.
 
 > **Escopo atual da API:** as rotas de filmes exigem autenticação, mas o modelo `Filme` ainda não está relacionado a um usuário. Neste estágio, o catálogo é compartilhado entre as contas autenticadas.
@@ -46,6 +51,7 @@ O **Lovable** é preservado como protótipo de referência. O **Flutter** contin
 | 10 | Cadastro, JWT e sessão persistente com armazenamento local. |
 | 11 | Listagem e detalhe de filmes consumindo a API autenticada. |
 | 12 | CRUD de filmes: criar, editar e excluir, com validações e testes. |
+| 13 | Busca por título e diretor, filtros combinados, limpeza da pesquisa e avisos de sucesso e erro com SnackBar. |
 
 *O histórico resume a sequência registrada; os materiais da disciplina contêm os enunciados completos.*
 
