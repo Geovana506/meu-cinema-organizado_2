@@ -1,3 +1,4 @@
+
 # Meu Cinema Organizado
 
 Aplicação acadêmica para organizar um catálogo pessoal de filmes. O repositório reúne a API FastAPI, o aplicativo Flutter desenvolvido nos encontros da disciplina e o protótipo visual original criado no Lovable.
@@ -52,6 +53,7 @@ O **Lovable** é preservado como protótipo de referência. O **Flutter** contin
 | 11 | Listagem e detalhe de filmes consumindo a API autenticada. |
 | 12 | CRUD de filmes: criar, editar e excluir, com validações e testes. |
 | 13 | Busca por título e diretor, filtros combinados, limpeza da pesquisa e avisos de sucesso e erro com SnackBar. |
+| 14 | Testes automatizados dos endpoints da API com pytest e dos widgets Flutter com flutter_test. |
 
 *O histórico resume a sequência registrada; os materiais da disciplina contêm os enunciados completos.*
 
@@ -59,9 +61,22 @@ O **Lovable** é preservado como protótipo de referência. O **Flutter** contin
 
 ### Backend
 
+Instalar as dependências:
+
 ```powershell
 cd backend
 poetry install
+```
+
+Executar os testes automatizados:
+
+```powershell
+poetry run pytest -v
+```
+
+Iniciar a API:
+
+```powershell
 poetry run uvicorn app.main:app --reload
 ```
 
